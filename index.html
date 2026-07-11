@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세계 종교 여권 — 문화경관으로 만나는 아시아</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+  :root{
+    --ink:#1b2a3a;
+    --paper:#f6f1e4;
+    --paper-dark:#ece2c9;
+    --gold:#c9973a;
+    --line:#2a3b4d;
+
+    --c-buddhism:#e08e45;
+    --c-buddhism-deep:#a85f22;
+    --c-hindu:#c2447a;
+    --c-hindu-deep:#8c2a58;
+    --c-islam:#2e8b8b;
+    --c-islam-deep:#1c5f5f;
+    --c-christian:#8b3a4a;
+    --c-christian-deep:#5e2532;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Noto Sans KR', sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.06), transparent 40%),
+      var(--ink);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  .app{
+    max-width:720px;
+    margin:0 auto;
+    padding:28px 16px 80px;
+  }
+
+  /* ---- Passport header ---- */
+  .passport-cover{
+    background:linear-gradient(155deg, #24384a, #14212e);
+    border:2px solid var(--gold);
+    border-radius:14px;
+    padding:26px 22px;
+    color:#f3ead2;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 12px 30px rgba(0,0,0,0.35);
+  }
+  .passport-cover::before{
+    content:"";
+    position:absolute; inset:8px;
+    border:1px solid rgba(201,151,58,0.5);
+    border-radius:8px;
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--gold); font-weight:700; margin-bottom:8px;
+  }
+  h1.title{
+    font-family:'Gowun Batang', serif;
+    font-size:28px; line-height:1.35; margin:0 0 6px;
+  }
+  .subtitle{ font-size:14px; color:#cbd6de; margin:0; }
+
+  .stamp-row{
+    display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;
+  }
+  .stamp-slot{
+    flex:1; min-width:130px;
+    border:2px dashed rgba(201,151,58,0.55);
+    border-radius:10px;
+    padding:10px 8px;
+    text-align:center;
+    font-size:12px;
+    color:#9fb0bd;
+    transition:all .4s ease;
+  }
+  .stamp-slot.done{
+    border-style:solid;
+    color:#fff;
+  }
+  .stamp-slot .icon-wrap{
+    width:40px;height:40px;margin:0 auto 6px;
+  }
+
+  /* ---- Progress ---- */
+  .progressbar{
+    height:8px; background:rgba(255,255,255,0.15);
+    border-radius:6px; overflow:hidden; margin-top:16px;
+  }
+  .progressbar-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--gold), #f3d488);
+    transition:width .5s ease;
+  }
+
+  /* ---- Cards ---- */
+  .card{
+    background:var(--paper);
+    border-radius:14px;
+    margin-top:18px;
+    padding:26px 22px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.25);
+    border:1px solid rgba(0,0,0,0.06);
+    display:none;
+  }
+  .card.active{ display:block; animation:riseIn .45s ease; }
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .stage-header{
+    display:flex; align-items:center; gap:14px; margin-bottom:18px;
+  }
+  .stage-icon{ width:56px; height:56px; flex-shrink:0; }
+  .stage-name{
+    font-family:'Gowun Batang', serif;
+    font-size:22px; margin:0;
+  }
+  .stage-meta{ font-size:13px; color:#5a4b33; margin:2px 0 0; }
+
+  .q-counter{
+    font-size:12px; font-weight:700; letter-spacing:.08em;
+    text-transform:uppercase; color:#8a7645; margin-bottom:6px;
+  }
+  .q-text{
+    font-size:17px; font-weight:700; line-height:1.5;
+    margin:0 0 18px;
+  }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt-btn{
+    text-align:left;
+    padding:13px 16px;
+    border-radius:10px;
+    border:2px solid #d8cca4;
+    background:#fffdf8;
+    font-size:15px;
+    font-family:inherit;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .opt-btn:hover:not(:disabled){ border-color:var(--gold); background:#fff8e8; }
+  .opt-btn:disabled{ cursor:default; }
+  .opt-btn.correct{ background:#e4f4e6; border-color:#3f9152; color:#1f5c2c; font-weight:700; }
+  .opt-btn.wrong{ background:#fbe6e6; border-color:#c1494a; color:#7a2323; }
+
+  .feedback{
+    margin-top:16px; padding:14px 16px; border-radius:10px;
+    font-size:14px; line-height:1.55; display:none;
+  }
+  .feedback.show{ display:block; animation:riseIn .3s ease; }
+  .feedback.good{ background:#e4f4e6; color:#1f5c2c; }
+  .feedback.bad{ background:#fbe9e6; color:#7a2f23; }
+
+  .next-btn{
+    margin-top:18px;
+    display:none;
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    font-size:15px;
+    font-weight:700;
+    color:#fff;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .next-btn.show{ display:block; animation:riseIn .3s ease; }
+
+  .start-btn{
+    margin-top:22px;
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:var(--gold);
+    color:#2a1f0d;
+    font-weight:900;
+    font-size:16px;
+    cursor:pointer;
+    letter-spacing:.02em;
+  }
+  .start-btn:hover{ filter:brightness(1.06); }
+
+  /* ---- Result ---- */
+  .result-score{
+    font-family:'Gowun Batang', serif;
+    font-size:52px;
+    text-align:center;
+    margin:10px 0 4px;
+  }
+  .result-sub{ text-align:center; color:#5a4b33; font-size:14px; margin-bottom:18px; }
+  .result-msg{
+    background:#fff8e8; border:1px solid #e6d6a8; border-radius:10px;
+    padding:16px 18px; font-size:14.5px; line-height:1.6; color:#3d3320;
+  }
+  .restart-btn{
+    margin-top:18px; width:100%; padding:13px; border-radius:10px;
+    border:2px solid var(--ink); background:transparent; color:var(--ink);
+    font-weight:700; font-size:14px; cursor:pointer; font-family:inherit;
+  }
+
+  .sr-only{ position:absolute; width:1px;height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .card.active, .feedback.show, .next-btn.show{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="passport-cover">
+    <div class="eyebrow">Culture &amp; Landscape Passport</div>
+    <h1 class="title">세계 종교 여권<br>— 문화경관으로 만나는 아시아</h1>
+    <p class="subtitle">사진 대신 네 나라의 대표 건축을 그림으로 담았어요. 스탬프 4개를 모두 모아보세요!</p>
+
+    <div class="stamp-row" id="stampRow"></div>
+    <div class="progressbar"><div class="progressbar-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="card active" id="introCard">
+    <p class="q-text" style="margin-bottom:10px;">🛂 여권 스탬프를 모으는 규칙</p>
+    <p style="font-size:14.5px; line-height:1.7; color:#3d3320;">
+      불교 · 힌두교 · 이슬람교 · 크리스트교, 네 종교의 나라를 차례로 방문합니다.<br>
+      각 나라마다 문화경관 사진을 보고 3문제를 풀면 스탬프를 받아요.<br>
+      정답을 맞히지 못해도 괜찮아요 — 설명을 읽고 다음 나라로 넘어가면 됩니다.
+    </p>
+    <button class="start-btn" onclick="startQuiz()">여행 시작하기 →</button>
+  </div>
+
+  <div id="quizArea"></div>
+
+  <div class="card" id="resultCard">
+    <p class="q-counter" style="text-align:center;">FINAL STAMP</p>
+    <div class="result-score" id="resultScore">0 / 12</div>
+    <p class="result-sub">네 나라를 모두 여행했어요!</p>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="restart-btn" onclick="location.reload()">처음부터 다시 여행하기</button>
+  </div>
+
+</div>
+
+<script>
+/* ---------- Icons (inline SVG strings) ---------- */
+const icons = {
+  buddhism: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="48" fill="#e08e45"/>
+    <polygon points="50,10 56,22 44,22" fill="#ffe9c7"/>
+    <rect x="47" y="8" width="6" height="14" fill="#ffe9c7"/>
+    <polygon points="50,18 72,40 28,40" fill="#fff3de"/>
+    <polygon points="50,30 78,52 22,52" fill="#ffe9c7"/>
+    <polygon points="50,42 84,66 16,66" fill="#fff3de"/>
+    <rect x="30" y="66" width="40" height="18" fill="#ffe9c7"/>
+    <rect x="42" y="72" width="16" height="12" fill="#a85f22"/>
+  </svg>`,
+  hindu: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="48" fill="#c2447a"/>
+    <polygon points="50,8 58,20 42,20" fill="#ffd36b"/>
+    <polygon points="50,16 62,30 38,30" fill="#ffb3d1"/>
+    <polygon points="50,26 68,42 32,42" fill="#ffd36b"/>
+    <polygon points="50,38 74,56 26,56" fill="#ffb3d1"/>
+    <polygon points="50,50 80,72 20,72" fill="#ffd36b"/>
+    <rect x="34" y="72" width="32" height="16" fill="#ffb3d1"/>
+    <rect x="46" y="76" width="8" height="12" fill="#8c2a58"/>
+  </svg>`,
+  islam: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="48" fill="#2e8b8b"/>
+    <rect x="18" y="60" width="14" height="26" fill="#eafffa"/>
+    <polygon points="25,42 33,60 17,60" fill="#eafffa"/>
+    <circle cx="25" cy="38" r="3" fill="#ffe9a8"/>
+    <ellipse cx="50" cy="58" rx="24" ry="16" fill="#eafffa"/>
+    <path d="M50 30 A18 18 0 0 1 68 48 L32 48 A18 18 0 0 1 50 30 Z" fill="#dff3ef"/>
+    <circle cx="50" cy="28" r="3.4" fill="#ffe9a8"/>
+    <rect x="42" y="74" width="16" height="12" fill="#eafffa"/>
+  </svg>`,
+  christian: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="48" fill="#8b3a4a"/>
+    <rect x="46" y="14" width="8" height="26" fill="#f6e3c8"/>
+    <rect x="38" y="22" width="24" height="7" fill="#f6e3c8"/>
+    <polygon points="50,34 66,52 34,52" fill="#f6e3c8"/>
+    <rect x="40" y="52" width="20" height="34" fill="#f2d9b8"/>
+    <circle cx="50" cy="64" r="7" fill="#8b3a4a"/>
+    <rect x="47" y="72" width="6" height="14" fill="#f6e3c8"/>
+  </svg>`
+};
+
+/* ---------- Question data ---------- */
+const stages = [
+  {
+    key:'buddhism', name:'불교의 나라', place:'동남아시아 · 태국 · 미얀마',
+    color:'var(--c-buddhism)', deep:'var(--c-buddhism-deep)',
+    questions:[
+      {
+        q:'뾰족하게 층층이 솟은 이 탑 모양 건축물은 어떤 종교의 문화경관일까요?',
+        opts:['불교','힌두교','이슬람교','크리스트교'], answer:0,
+        explain:'이런 건축물을 <b>파고다(탑)</b>라고 하며, 불교 사원에서 자주 볼 수 있는 대표적인 문화경관이에요.'
+      },
+      {
+        q:'불교의 영향을 받은 생활양식으로 가장 알맞은 것은?',
+        opts:['스님이 그릇 하나로 검소하게 식사하는 발우공양','하루 5번 정해진 시간에 기도하기','소고기를 먹지 않기','일요일마다 예배 드리기'], answer:0,
+        explain:'<b>발우공양</b>은 승려들이 그릇 하나에 음식을 담아 검소하게 먹는 불교의 전통이에요. 나머지는 각각 이슬람교, 힌두교, 크리스트교와 관련 있어요.'
+      },
+      {
+        q:'아시아에서 불교 신자 비율이 특히 높은 지역은 어디일까요?',
+        opts:['동남아시아·남아시아 일부(태국, 미얀마, 스리랑카 등)','서남아시아(사우디아라비아 등)','유럽','북아메리카'], answer:0,
+        explain:'태국, 미얀마, 스리랑카 등 동남아시아와 남아시아 일부 지역에는 불교 신자가 많아요.'
+      }
+    ]
+  },
+  {
+    key:'hindu', name:'힌두교의 나라', place:'남아시아 · 인도',
+    color:'var(--c-hindu)', deep:'var(--c-hindu-deep)',
+    questions:[
+      {
+        q:'화려한 색과 조각으로 가득한 이 사원 탑은 어떤 종교의 문화경관일까요?',
+        opts:['크리스트교','이슬람교','힌두교','불교'], answer:2,
+        explain:'이런 화려한 탑을 <b>고푸람</b>이라고 부르며, 인도 남부 힌두교 사원에서 자주 볼 수 있어요.'
+      },
+      {
+        q:'힌두교 신자들이 신성하게 여겨 먹지 않는 동물은?',
+        opts:['닭','소','물고기','돼지'], answer:1,
+        explain:'힌두교에서 <b>소</b>는 신성한 동물로 여겨져 먹지 않아요.'
+      },
+      {
+        q:'힌두교 신자가 세계에서 가장 많이 사는 나라는?',
+        opts:['필리핀','사우디아라비아','인도네시아','인도'], answer:3,
+        explain:'힌두교는 <b>인도</b>에서 시작된 종교로, 지금도 인도 인구의 대다수가 힌두교를 믿어요.'
+      }
+    ]
+  },
+  {
+    key:'islam', name:'이슬람교의 나라', place:'서남아시아 · 중앙아시아',
+    color:'var(--c-islam)', deep:'var(--c-islam-deep)',
+    questions:[
+      {
+        q:'둥근 돔과 뾰족한 첨탑(미나렛)이 있는 이 건축물은 어떤 종교의 문화경관일까요?',
+        opts:['이슬람교','힌두교','불교','크리스트교'], answer:0,
+        explain:'돔과 미나렛(첨탑)은 <b>모스크</b>라고 불리는 이슬람교 예배 공간의 대표적인 특징이에요.'
+      },
+      {
+        q:'이슬람교를 믿는 사람들이 먹지 않는 음식은?',
+        opts:['닭고기','생선','돼지고기','소고기'], answer:2,
+        explain:'이슬람교에서는 <b>돼지고기</b>를 부정한 음식으로 여겨 먹지 않아요. 허용된 음식은 \'할랄\'이라고 불러요.'
+      },
+      {
+        q:'이슬람교 신자들이 하루에 여러 번 행하는 종교 의식은?',
+        opts:['세례','명상','단식','예배(기도)'], answer:3,
+        explain:'이슬람교 신자는 하루 5번 정해진 시간에 메카를 향해 <b>예배</b>를 드려요.'
+      }
+    ]
+  },
+  {
+    key:'christian', name:'크리스트교의 나라', place:'유럽 · 아시아(필리핀 등)',
+    color:'var(--c-christian)', deep:'var(--c-christian-deep)',
+    questions:[
+      {
+        q:'뾰족한 첨탑과 십자가가 있는 이 건축물은 어떤 종교의 문화경관일까요?',
+        opts:['이슬람교','힌두교','크리스트교','불교'], answer:2,
+        explain:'첨탑과 <b>십자가</b>는 성당·교회 건축의 대표적인 특징이에요.'
+      },
+      {
+        q:'크리스트교와 관련된 문화경관의 특징으로 알맞은 것은?',
+        opts:['초승달 장식','연꽃 모양 지붕','첨탑 위의 십자가','소를 조각한 탑'], answer:2,
+        explain:'<b>십자가</b>는 크리스트교를 상징하는 가장 대표적인 표시예요.'
+      },
+      {
+        q:'아시아에서 크리스트교 신자 비율이 특히 높은 나라는?',
+        opts:['태국','필리핀','인도','사우디아라비아'], answer:1,
+        explain:'<b>필리핀</b>은 과거 스페인의 지배를 받으며 크리스트교(가톨릭)가 널리 퍼져, 지금도 신자 비율이 매우 높아요.'
+      }
+    ]
+  }
+];
+
+let curStage = 0, curQ = 0, score = 0, answered = false;
+
+/* ---------- Build stamp row ---------- */
+const stampRow = document.getElementById('stampRow');
+stages.forEach((s, i)=>{
+  const div = document.createElement('div');
+  div.className = 'stamp-slot';
+  div.id = 'stamp-'+i;
+  div.innerHTML = `<div class="icon-wrap">${icons[s.key]}</div>${s.name.replace('의 나라','')}`;
+  stampRow.appendChild(div);
+});
+
+function startQuiz(){
+  document.getElementById('introCard').classList.remove('active');
+  renderQuestion();
+}
+
+function updateProgress(){
+  const total = stages.reduce((a,s)=>a+s.questions.length,0);
+  const done = curStage*3 + curQ;
+  document.getElementById('progressFill').style.width = (done/total*100)+'%';
+}
+
+function renderQuestion(){
+  updateProgress();
+  answered = false;
+  const stage = stages[curStage];
+  const q = stage.questions[curQ];
+  const quizArea = document.getElementById('quizArea');
+
+  quizArea.innerHTML = `
+    <div class="card active">
+      <div class="stage-header">
+        <div class="stage-icon">${icons[stage.key]}</div>
+        <div>
+          <p class="stage-name" style="color:${stage.deep}">${stage.name}</p>
+          <p class="stage-meta">${stage.place}</p>
+        </div>
+      </div>
+      <p class="q-counter">Question ${curQ+1} / 3</p>
+      <p class="q-text">${q.q}</p>
+      <div class="options" id="optionsWrap"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="nextBtn" style="background:${stage.color}">다음 →</button>
+    </div>
+  `;
+
+  const wrap = document.getElementById('optionsWrap');
+  q.opts.forEach((opt, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = ()=> selectAnswer(idx);
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById('nextBtn').onclick = nextQuestion;
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  const stage = stages[curStage];
+  const q = stage.questions[curQ];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach((b,i)=>{
+    b.disabled = true;
+    if(i === q.answer) b.classList.add('correct');
+    else if(i === idx) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  if(idx === q.answer){
+    score++;
+    fb.className = 'feedback show good';
+    fb.innerHTML = '✅ 정답이에요! ' + q.explain;
+  } else {
+    fb.className = 'feedback show bad';
+    fb.innerHTML = '❌ 아쉬워요. ' + q.explain;
+  }
+
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.classList.add('show');
+  nextBtn.textContent = (curQ === 2) ? '스탬프 받기 →' : '다음 →';
+}
+
+function nextQuestion(){
+  if(curQ < 2){
+    curQ++;
+    renderQuestion();
+  } else {
+    // stamp collected
+    const slot = document.getElementById('stamp-'+curStage);
+    slot.classList.add('done');
+    slot.style.background = stages[curStage].color;
+    slot.style.borderColor = stages[curStage].deep;
+    slot.style.color = '#fff';
+
+    if(curStage < 3){
+      curStage++;
+      curQ = 0;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+}
+
+function showResult(){
+  updateProgress();
+  document.getElementById('quizArea').innerHTML = '';
+  const resultCard = document.getElementById('resultCard');
+  resultCard.classList.add('active');
+  document.getElementById('resultScore').textContent = score + ' / 12';
+
+  let msg = '';
+  if(score >= 10){
+    msg = '네 종교의 문화경관과 생활양식을 정확히 이해하고 있네요! 우리 주변에도 다양한 종교를 가진 친구들이 있을 수 있어요. 오늘 배운 내용을 떠올리며 서로 다른 문화를 존중하는 태도를 가져보아요.';
+  } else if(score >= 6){
+    msg = '절반 이상 잘 맞혔어요! 틀린 문제의 설명을 다시 한 번 읽어보고, 각 종교의 문화경관이 왜 그런 모습을 하고 있는지 생각해보세요.';
+  } else {
+    msg = '오늘 낯선 내용이 많았죠? 괜찮아요. 중요한 건 정답 개수가 아니라, 나와 다른 종교와 문화를 가진 사람들을 이해하려는 마음이에요.';
+  }
+  document.getElementById('resultMsg').innerHTML = msg;
+}
+</script>
+</body>
+</html>
